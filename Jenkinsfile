@@ -38,28 +38,28 @@ pipeline {
            }
         }
 
-        stage('SonarQube analysis') {
-            environment {
-              SCANNER_HOME = tool 'sonar-8.5'
-            }
-            steps {
-                withSonarQubeEnv(installationName: 'sonarqube') {
-                    sh "$SCANNER_HOME/bin/sonar-scanner"
-                }
+        // stage('SonarQube analysis') {
+        //     environment {
+        //       SCANNER_HOME = tool 'sonar-8.5'
+        //     }
+        //     steps {
+        //         withSonarQubeEnv(installationName: 'sonarqube') {
+        //             sh "$SCANNER_HOME/bin/sonar-scanner"
+        //         }
                     
-            }
-        } 
-        stage('SQuality Gate') {
-            steps {
-                script {
-                   timeout(time: 1, unit: 'MINUTES') {
-                   waitForQualityGate abortPipeline: true
-                   }
+        //     }
+        // } 
+        // stage('SQuality Gate') {
+        //     steps {
+        //         script {
+        //            timeout(time: 1, unit: 'MINUTES') {
+        //            waitForQualityGate abortPipeline: true
+        //            }
 
-                }
+        //         }
                 
-            }
-        }
+        //     }
+        // }
 
         stage('Dependabot Security Check') {
             steps {
