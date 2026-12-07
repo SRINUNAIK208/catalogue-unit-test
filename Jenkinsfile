@@ -112,7 +112,7 @@ pipeline {
                      
                        docker build -t 388343452532.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue .
                     """
-                   }
+                   
                 }
             }
         }
@@ -132,7 +132,7 @@ pipeline {
                 }
             }
         }
-         stage('Build the docker image'){
+        stage('Build the docker image'){
             steps{
                 script {
                    withAWS(credentials: 'aws-auth', region: 'us-east-1'){
