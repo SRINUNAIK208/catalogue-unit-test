@@ -48,25 +48,74 @@ pipeline {
                 }
                     
             }
-        }
-        // stage('SQuality Gate') {
-        //     steps {
-        //         script {
-        //            timeout(time: 1, unit: 'MINUTES') {
-        //            waitForQualityGate abortPipeline: true
-        //            }
+        } 
+        stage('SQuality Gate') {
+            steps {
+                script {
+                   timeout(time: 1, unit: 'MINUTES') {
+                   waitForQualityGate abortPipeline: true
+                   }
 
-        //         }
+                }
                 
-        //     }
-        // }
-        // stage('Build the docker image'){
-        //     steps{
-        //         script {
-        //             docker build 
-        //         }
-        //     }
-        // }
+            }
+        }
+
+        stage('Dependabot Security Check') {
+            steps {
+                script {
+                    withCredentials([
+                        string(credentialsId: 'github_auth', variable: 'GITHUB_TOKEN')
+                    ]) {
+                        def alertsJson = sh(
+                            returnStdout: true,
+                            script: '''
+                                curl --silent --show-error --fail \
+                                -H "Accept: application/vnd.github+json" \
+                                -H "Authorization: Bearer $GITHUB_TOKEN" \
+                                -H "X-GitHub-Api-Version: 2026-03-10" \
+                                "https://api.github.com/repos/SRINUNAIK208/catalogue-unit-test/dependabot/alerts?state=open&severity=critical&per_page=100"
+                            '''
+                        ).trim()
+
+                        def alerts = new groovy.json.JsonSlurperClassic()
+                            .parseText(alertsJson)
+
+                        if (alerts.size() > 0) {
+                            echo "CRITICAL Dependabot vulnerabilities found:"
+
+                            alerts.each { alert ->
+                                echo """
+                                Alert Number: ${alert.number}
+                                Package: ${alert.dependency.package.name}
+                                Severity: ${alert.security_advisory.severity}
+                                Summary: ${alert.security_advisory.summary}
+                                URL: ${alert.html_url}
+                                """
+                            }
+
+                            error "Build failed: Critical Dependabot vulnerabilities detected!"
+                        } else {
+                            echo "No open Critical Dependabot vulnerabilities found."
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Build the docker image'){
+            steps{
+                script {
+                   withAWS(credentials: aws_auth, region: us-east-1){
+                    sh """
+                       aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 388343452532.dkr.ecr.us-east-1.amazonaws.com
+                       docker build -t 388343452532.dkr.ecr.us-east-1.amazonaws.com/catalogue .
+                       docker push 388343452532.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue:latest
+                    """
+                   } 
+                }
+            }
+        }
 
         
     }
