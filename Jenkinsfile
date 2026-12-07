@@ -75,7 +75,7 @@ pipeline {
                                 -H "Accept: application/vnd.github+json" \
                                 -H "Authorization: Bearer $GITHUB_TOKEN" \
                                 -H "X-GitHub-Api-Version: 2026-03-10" \
-                                "https://api.github.com/repos/SRINUNAIK208/catalogue-unit-test/dependabot/alerts?state=open&severity=critical&per_page=100"
+                                "https://api.github.com/repos/SRINUNAIK208/catalogue-unit-test/dependabot/alerts?state=open&severity=critical,high&per_page=100"
                             '''
                         ).trim()
 
