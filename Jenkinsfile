@@ -132,7 +132,7 @@ pipeline {
                 }
             }
         }
-        stage('Build the docker image'){
+        stage('push the docker image'){
             steps{
                 script {
                    withAWS(credentials: 'aws-auth', region: 'us-east-1'){
