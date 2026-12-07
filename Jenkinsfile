@@ -61,6 +61,7 @@ pipeline {
         //     }
         // }
 
+       
         stage('Dependabot Security Check') {
             steps {
                 script {
@@ -78,8 +79,7 @@ pipeline {
                             '''
                         ).trim()
 
-                        def alerts = new groovy.json.JsonSlurperClassic()
-                            .parseText(alertsJson)
+                        def alerts = readJSON text: alertsJson
 
                         if (alerts.size() > 0) {
                             echo "CRITICAL Dependabot vulnerabilities found:"
@@ -102,6 +102,7 @@ pipeline {
                 }
             }
         }
+
 
         stage('Build the docker image'){
             steps{
