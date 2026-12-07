@@ -107,10 +107,37 @@ pipeline {
         stage('Build the docker image'){
             steps{
                 script {
+                 
+                    sh """
+                     
+                       docker build -t 388343452532.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue .
+                    """
+                   }
+                }
+            }
+        }
+        stage('scan the image using trivy'){
+            steps{
+                script {
+                    sh """
+                         trivy image \
+                            --scanners vuln \
+                            --pkg-types os \
+                            --severity HIGH,CRITICAL \
+                            --quiet \
+                            --exit-code 1 \
+                            --format table \
+                            388343452532.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue:latest
+                     """
+                }
+            }
+        }
+         stage('Build the docker image'){
+            steps{
+                script {
                    withAWS(credentials: 'aws-auth', region: 'us-east-1'){
                     sh """
                        aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 388343452532.dkr.ecr.us-east-1.amazonaws.com
-                       docker build -t 388343452532.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue .
                        docker push 388343452532.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue:latest
                     """
                    } 
